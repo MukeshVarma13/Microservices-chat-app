@@ -1,0 +1,23 @@
+server:
+  port: 9090
+
+spring:
+  application:
+    name: s3-service
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    hostname: localhost
+
+aws:
+  accessKey: ACCESS_KEY
+  secretKey: SECRET_KEY
+  s3:
+    bucket: s3-bucket-example-13
+    region: us-east-1

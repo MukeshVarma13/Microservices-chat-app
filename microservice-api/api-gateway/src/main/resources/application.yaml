@@ -1,0 +1,143 @@
+server:
+  port: 7676
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      #      discovery:
+      #        locator:
+      #          enabled: true # Enable discovery locator for dynamic routing
+      #          lower-case-service-id: true # Use lower-case service IDs
+      routes:
+        - id: USER
+          uri: lb://USERS-SERVICE
+          predicates:
+            - Path=/user/**
+          filters:
+            #            - RewritePath=/users/(?<segment>.*), /${segment} # Rewrite /users/1 to /1 for the backend service
+            - AddRequestHeader=X-Gateway-Request, true # Add a custom header
+            #            - JwtAuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: USERS-SERVICE
+                fallbackUri: forward:/fallback/user
+
+        - id: AUTH
+          uri: lb://AUTH-SERVICE
+          predicates:
+            - Path=/auth/**
+          filters:
+            - AddRequestHeader=X-Gateway-Request, true
+            - name: CircuitBreaker
+              args:
+                name: AUTH-SERVICE
+                fallbackUri: forward:/fallback/auth
+
+        - id: GROUP
+          uri: lb://GROUPS-SERVICE
+          predicates:
+            - Path=/group/**
+          filters:
+            - AddRequestHeader=X-Gateway-Request, true
+            - name: CircuitBreaker
+              args:
+                name: GROUPS-SERVICE
+                fallbackUri: forward:/fallback/group
+
+        - id: MEMBER
+          uri: lb://MEMBER-SERVICE
+          predicates:
+            - Path=/member/**
+          filters:
+            - AddRequestHeader=X-Gateway-Request, true
+            - name: CircuitBreaker
+              args:
+                name: MEMBER-SERVICE
+                fallbackUri: forward:/fallback/member
+
+        - id: CHAT
+          uri: lb://CHAT-SERVICE
+          predicates:
+            - Path=/chat/**,/ws/**
+          filters:
+            - AddRequestHeader=X-Gateway-Request, true
+            - name: CircuitBreaker
+              args:
+                name: CHAT-SERVICE
+                fallbackUri: forward:/fallback/chat
+
+resilience4j:
+  timelimiter:
+    instances:
+      USERS-SERVICE:
+        timeoutDuration: 5s
+      AUTH-SERVICE:
+        timeoutDuration: 5s
+      GROUPS-SERVICE:
+        timeoutDuration: 5s
+      MEMBER-SERVICE:
+        timeoutDuration: 5s
+      CHAT-SERVICE:
+        timeoutDuration: 5s
+  circuitbreaker:
+    instances:
+      USERS-SERVICE:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        minimumNumberOfCalls: 5
+
+      AUTH-SERVICE:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        minimumNumberOfCalls: 5
+
+      GROUPS-SERVICE:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        minimumNumberOfCalls: 5
+
+      MEMBER-SERVICE:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        minimumNumberOfCalls: 5
+
+      CHAT-SERVICE:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        minimumNumberOfCalls: 5
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    hostname: localhost
+
+jwt:
+  secret:
+    key: 5c990cfd4f3c3b57b61107ebc5e1d44367586d2d2b170e4bf5bfbb1c613b3470
+    access-ttl-seconds: 600
+
+logging:
+  level:
+    org.springframework.cloud.gateway: TRACE

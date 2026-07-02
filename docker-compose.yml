@@ -1,0 +1,24 @@
+services:
+  mysql:
+    image: "mysql:8"
+    environment:
+      - 'MYSQL_DATABASE=chat_app'
+      - 'MYSQL_ROOT_PASSWORD=test'
+    ports:
+      - '3307:3306'
+    volumes:
+      - mysql-db:/var/lib/mysql
+
+  mongodb:
+    image: "mongo:latest"
+    environment:
+      - MONGODB_INITDB_ROOT_USERNAME=root
+      - MONGODB_INITDB_ROOT_PASSWORD=test
+    ports:
+      - 27018:27017
+    volumes:
+      - mongo-db:/data/db
+
+volumes:
+  mysql-db:
+  mongo-db:
